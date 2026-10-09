@@ -1,8 +1,8 @@
 {
   "version": 1,
   "created_at": "2026-07-25",
-  "iteration": 2,
-  "last_lane": "datasets",
+  "iteration": 3,
+  "last_lane": "plain-language",
   "lane_rotation": [
     "instruments",
     "datasets",
@@ -103,8 +103,36 @@
       ]
     },
     "plain-language": {
-      "targets_done": [],
-      "queries": []
+      "targets_done": [
+        {
+          "id": "plain-language-standards",
+          "at": "2026-10-09"
+        },
+        {
+          "id": "govuk-style",
+          "at": "2026-10-09"
+        },
+        {
+          "id": "comparative-gdpr",
+          "at": "2026-10-09"
+        }
+      ],
+      "queries": [
+        "direct navigation: https://www.pta.gov.pk/en/complaint-management",
+        "direct navigation: https://www.pta.gov.pk/",
+        "direct navigation: https://www.meity.gov.in/data-protection-framework",
+        "direct navigation: https://www.dpdpa.gov.in/",
+        "direct navigation: https://www.indiacode.nic.in/handle/123456789/22037",
+        "direct navigation: https://www.gov.uk/guidance/content-design/writing-for-gov-uk (redirects to guidance.publishing.service.gov.uk writing-guidelines)",
+        "direct navigation: guidance.publishing.service.gov.uk help-users-prepare-change, writing-guidelines/summaries, writing-guidelines/clear-language",
+        "direct navigation: https://www.plainlanguage.gov/guidelines/ (redirects to https://digital.gov/guides/plain-language)",
+        "direct navigation: https://digital.gov/guides/plain-language/test and /test/paraphrase-testing",
+        "direct navigation: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf (PECA, for section 2 definitions)",
+        "direct navigation: https://pakistancode.gov.pk/urdu/",
+        "direct navigation: https://pakistancode.gov.pk/english/index.php",
+        "direct navigation: https://gdpr-info.eu/art-4-gdpr/",
+        "direct navigation: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+      ]
     },
     "context": {
       "targets_done": [],
@@ -131,7 +159,14 @@
     "https://www.sbp.org.pk/assets/document/publications/PS-Review-Q2FY26.pdf",
     "https://api.worldbank.org/v2/country/PAK/indicator/BX.GSR.CCIS.CD?format=json&per_page=100",
     "https://api.worldbank.org/v2/indicator/BX.GSR.CCIS.CD?format=json",
-    "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/BX.GSR.CCIS.CD/"
+    "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/BX.GSR.CCIS.CD/",
+    "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/",
+    "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/",
+    "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/",
+    "https://digital.gov/guides/plain-language/test/paraphrase-testing",
+    "https://digital.gov/guides/plain-language/test",
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+    "https://gdpr-info.eu/art-4-gdpr/"
   ],
   "proposal_ids": [
     "pta-local-peering-ixp-regulations-2026",
@@ -144,6 +179,11 @@
     "pta-unlawful-url-processing-blocking-snapshots",
     "sbp-retail-payments-by-channel-series",
     "sbp-raast-volume-value-series",
-    "wdi-ict-service-exports-pakistan"
+    "wdi-ict-service-exports-pakistan",
+    "summary-readability-gate-govuk-160",
+    "draft-records-nothing-changes-yet-line",
+    "must-need-can-provision-wording",
+    "paraphrase-test-summaries-6-9-readers",
+    "gdpr-article-4-orientation-for-pdp-bill"
   ]
 }

@@ -1,0 +1,202 @@
+{
+  "iteration": 3,
+  "lane": "plain-language",
+  "explored_on": "2026-10-09",
+  "queries": [
+    "direct navigation: https://www.pta.gov.pk/en/complaint-management",
+    "direct navigation: https://www.pta.gov.pk/",
+    "direct navigation: https://www.meity.gov.in/data-protection-framework",
+    "direct navigation: https://www.dpdpa.gov.in/",
+    "direct navigation: https://www.indiacode.nic.in/handle/123456789/22037",
+    "direct navigation: https://www.gov.uk/guidance/content-design/writing-for-gov-uk (redirects to guidance.publishing.service.gov.uk writing-guidelines)",
+    "direct navigation: guidance.publishing.service.gov.uk help-users-prepare-change, writing-guidelines/summaries, writing-guidelines/clear-language",
+    "direct navigation: https://www.plainlanguage.gov/guidelines/ (redirects to https://digital.gov/guides/plain-language)",
+    "direct navigation: https://digital.gov/guides/plain-language/test and /test/paraphrase-testing",
+    "direct navigation: https://pakistancode.gov.pk/pdffiles/administrator6a061efe0ed5bd153fa8b79b8eb4cba7.pdf (PECA, for section 2 definitions)",
+    "direct navigation: https://pakistancode.gov.pk/urdu/",
+    "direct navigation: https://pakistancode.gov.pk/english/index.php",
+    "direct navigation: https://gdpr-info.eu/art-4-gdpr/",
+    "direct navigation: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+  ],
+  "targets_explored": [
+    "plain-language-standards",
+    "govuk-style",
+    "comparative-gdpr"
+  ],
+  "dead_ends": [
+    {
+      "target": "consumer-faqs-pta",
+      "reason": "Both https://www.pta.gov.pk/en/complaint-management and the PTA home page failed to load (blank page after a 15-second timeout) on 2026-10-09. Iteration 2 had already found that PTA /en/ paths return page-not-found, so the frontier URL is probably stale too. Deliberately left out of targets_explored so it resurfaces next pass."
+    },
+    {
+      "target": "comparative-dpdp",
+      "reason": "The MeitY /data-protection-framework page renders only site chrome with no content, and it redirects to the Hindi IDN domain. www.dpdpa.gov.in does not resolve (hostname not found). The India Code handle page timed out. The Act text was not opened, so no comparison is proposed. Left out of targets_explored."
+    },
+    {
+      "target": "glossary-terms (statutory definitions from PECA and the PDP Bill 2023)",
+      "reason": "Pakistan Code act pages are only shells around a PDF, and the browser tooling used in this pass cannot extract text from PDFs. PECA section 2 and the PDP Bill 2023 definitions were therefore not read. No Pakistani definition is proposed. The next pass needs a fetch tool that can read PDFs. Left out of targets_explored."
+    },
+    {
+      "target": "urdu-terminology",
+      "reason": "https://pakistancode.gov.pk/urdu/ returns 404 and no official Urdu legal-text index was found on the Pakistan Code home page. Not worked further. Left out of targets_explored."
+    },
+    {
+      "target": "Frontier URL for plain-language-standards",
+      "reason": "plainlanguage.gov now redirects to digital.gov/guides/plain-language. The original guidelines are archived in the GSA plainlanguage.gov GitHub repository. Use the digital.gov URL from now on."
+    }
+  ],
+  "new_targets": [
+    { "lane": "plain-language", "id": "govuk-help-users-prepare-change", "label": "GOV.UK guidance on explaining new, changed and withdrawn policies to the people affected", "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/" },
+    { "lane": "plain-language", "id": "digital-gov-plain-language-testing", "label": "Digital.gov (successor to plainlanguage.gov) methods for testing whether readers understand content", "url": "https://digital.gov/guides/plain-language/test" },
+    { "lane": "plain-language", "id": "govuk-a-to-z-words-to-avoid", "label": "GOV.UK A to Z style guide: words to avoid", "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/" },
+    { "lane": "instruments", "id": "molaw-drs-gazette", "label": "Ministry of Law Document Retrieval System for gazette notifications of federal laws, linked from the Pakistan Code home page", "url": "https://drs.molaw.gov.pk/Home" }
+  ],
+  "proposals": [
+    {
+      "id": "summary-readability-gate-govuk-160",
+      "kind": "ui-feature",
+      "title": "Add a non-blocking readability report for record summaries based on GOV.UK summary and clear-language rules",
+      "targets": [],
+      "what": "GOV.UK's published writing standard caps summaries at 160 characters including spaces. It also says summaries should not name the content type ('this consultation is about...'), should use active language with a verb, should split sentences over 25 words, and should keep paragraphs to 5 sentences at most. Some current summaries open with the instrument type, for example 'An Act establishing...' (digital-nation-pakistan-act-2025), 'Rules establishing...' (computer-emergency-response-team-rules-2023), and 'Regulations issued by...' (broadband-quality-of-service-regulations-2014). This pass did not measure summary lengths or count how many summaries break each rule. The report would produce those figures.",
+      "why_it_helps": "Search results, cards and screen readers show the summary first. A measurable target gives every future summary edit a fixed bar instead of a matter of taste. Because the record already shows the type as a badge, dropping it from the opening words frees space for what the instrument actually does.",
+      "everyday_person_value": "high",
+      "confidence": "high",
+      "effort": "S",
+      "risks": "Shortening summaries could remove qualifiers that keep them legally neutral (for example 'the linked official text is currently inaccessible'). Keep the report as a warning, never a hard gate, and never let it shorten an accuracy caveat. GOV.UK's 160-character figure is tuned to Google snippet length, not to Urdu or bilingual text.",
+      "implementation_sketch": "User-approved tooling work, outside the discovery loop: add a summary-readability report to tools/release-contract.mjs, or a separate tools/readability.mjs, that prints per-record character count, longest sentence in words, and whether the summary starts with the record's own type word. Wire it to `pnpm verify` as warnings only. Rewrite summaries afterwards, one PR per domain, each rechecked against its primary source.",
+      "evidence": [
+        {
+          "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/",
+          "title": "Write clear summaries - GOV.UK content and publishing guidance",
+          "publisher": "Government Digital Service (UK)",
+          "accessed": "2026-10-09",
+          "official": true
+        },
+        {
+          "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/",
+          "title": "Use clear language - GOV.UK content and publishing guidance",
+          "publisher": "Government Digital Service (UK)",
+          "accessed": "2026-10-09",
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "draft-records-nothing-changes-yet-line",
+      "kind": "explainer",
+      "title": "Show a fixed 'Nothing changes for you yet' line on Draft records, using GOV.UK's change-type framework",
+      "targets": [
+        "data-governance-policy-2026-draft",
+        "national-semiconductor-policy-2024-draft",
+        "5g-strategic-plan-policy-guidelines-2021-draft",
+        "national-broadband-policy-2021-draft",
+        "5g-readiness-plan-2021-draft",
+        "secp-cloud-adoption-guidelines-2021-draft"
+      ],
+      "what": "GOV.UK sorts every policy change into one of four types: a change to an existing scheme, a new group of users doing an existing thing, a new policy or scheme, or one being removed or phased out. It says users do not need guidance until they need to take action, which is usually when the change comes into effect. Advance guidance is justified only when the change is certain or very likely, affects a decision users must make now, and requires them to do something differently now. Six records in data/policies.json currently carry status Draft.",
+      "why_it_helps": "Draft records currently do not tell the reader whether they need to act. A fixed line driven by the status field gives that answer on the six Draft records without the dashboard stating any legal conclusion. The four change types also give the later 'what this means for you' work a vocabulary that does not depend on reading tone.",
+      "everyday_person_value": "high",
+      "confidence": "medium",
+      "effort": "S",
+      "risks": "The line must come only from the status field, never from editorial judgement. It must not appear on Unverified or Amended records, where current effect is uncertain. Some drafts, such as the 5G Readiness Plan, are not government drafts in the ordinary sense: that record's own summary says its recommendations do not necessarily represent the government's position. The wording must hold for all six. Assigning the four change types to In-force records would need each instrument re-read and is out of scope for this proposal.",
+      "implementation_sketch": "In the detail view in src/, render a fixed sentence whenever status === 'Draft', for example: 'This is a draft. It does not create new obligations unless it is later adopted.' The copy is owner-approved and lives in one constant. Add a test asserting that the line appears for exactly the Draft-status records. No data/policies.json change is needed.",
+      "evidence": [
+        {
+          "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/",
+          "title": "Help users prepare for change - GOV.UK content and publishing guidance",
+          "publisher": "Government Digital Service (UK)",
+          "accessed": "2026-10-09",
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "must-need-can-provision-wording",
+      "kind": "explainer",
+      "title": "Adopt a must / need / can wording convention for key_provisions, with attribution to the instrument",
+      "targets": [],
+      "what": "GOV.UK's clear-language standard uses 'must' for legal requirements, 'need' for requirements that are administrative and carry no criminal consequence, and 'can' for optional actions. It avoids hedges such as 'you may be able to', prefers the active voice, and avoids negative contractions because readers misread them. Current key_provisions use varied openings, for example 'Creates offences...', 'Requires service providers...', and 'Provides procedures for...' in peca-2016. No documented convention says how strongly a provision binds or whom it binds.",
+      "why_it_helps": "A non-lawyer scanning provisions wants to know who has to act and what happens if they don't. One consistent verb convention makes the strength of each obligation readable at a glance and keeps phrasing consistent across 51 records written in different passes.",
+      "everyday_person_value": "medium",
+      "confidence": "medium",
+      "effort": "M",
+      "risks": "Written in the dashboard's own voice, 'you must' becomes legal advice, which the editorial contract forbids. The convention has to be attributive ('Under the Act, service providers must...'), say the subject explicitly, and use 'would' for Draft and Bill records. Deciding between 'must' and 'need' requires reading whether the instrument attaches a penalty, so it cannot be done from the existing summaries alone.",
+      "implementation_sketch": "Add the convention to docs/content-schema.md under Research rules, as owner-approved docs work. Apply it record by record only when a record is re-verified against its primary source, so the wording and last_verified change together. No bulk rewrite.",
+      "evidence": [
+        {
+          "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/",
+          "title": "Use clear language - GOV.UK content and publishing guidance",
+          "publisher": "Government Digital Service (UK)",
+          "accessed": "2026-10-09",
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "paraphrase-test-summaries-6-9-readers",
+      "kind": "explainer",
+      "title": "Run a 6–9 person paraphrase test on a sample of summaries before the plain-language rewrite",
+      "targets": [
+        "peca-2016",
+        "removal-blocking-online-content-rules-2021",
+        "public-private-right-of-way-policy-directive-2020",
+        "critical-telecom-data-infrastructure-security-regulations-2020"
+      ],
+      "what": "Digital.gov, which now hosts the former plainlanguage.gov guidance, describes paraphrase testing. Six to nine one-on-one participants read a section, restate it in their own words, and are asked what they would do after reading it. Misreadings show where the text fails. Its Veterans Benefits Administration example shows readers saying a letter was clear while holding three different meanings of the term of art 'service-connected disability'.",
+      "why_it_helps": "The summaries contain terms of art such as 'traffic data', 'right of way', 'critical telecom infrastructure' and 'removal or blocking directions' that may have a technical or legal meaning different from their everyday one. It is untested whether readers misread them. A small test would show which terms are actually misread, so glossary and rewrite work can be prioritised on evidence.",
+      "everyday_person_value": "high",
+      "confidence": "medium",
+      "effort": "M",
+      "risks": "This needs real participants, ideally including Urdu-first readers, and the project owner has to run or commission it. It cannot be automated by the discovery loop. Participants' explanations are research data and should not be published without consent. The four target records are a suggested sample chosen for jargon density, not a finding about them.",
+      "implementation_sketch": "Add a protocol file at research/plain-language/paraphrase-test.md (owner-approved): sample summaries, the open questions from the Digital.gov page ('what would you do if you read this?', 'what might confuse people you know?'), and a results table of term → misreading → fix. Feed the results into the glossary and the summary-rewrite PRs.",
+      "evidence": [
+        {
+          "url": "https://digital.gov/guides/plain-language/test/paraphrase-testing",
+          "title": "Paraphrase testing | Digital.gov",
+          "publisher": "U.S. General Services Administration",
+          "accessed": "2026-10-09",
+          "official": true
+        },
+        {
+          "url": "https://digital.gov/guides/plain-language/test",
+          "title": "Test for understanding | Digital.gov",
+          "publisher": "U.S. General Services Administration",
+          "accessed": "2026-10-09",
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gdpr-article-4-orientation-for-pdp-bill",
+      "kind": "explainer",
+      "title": "Use GDPR Article 4 definitions as clearly labelled comparative orientation on the data-protection records",
+      "targets": [
+        "personal-data-protection-bill-2023",
+        "data-governance-policy-2026-draft"
+      ],
+      "what": "GDPR Article 4 (Regulation (EU) 2016/679, official text on EUR-Lex) defines 'personal data', 'data subject', 'processing', 'controller', 'processor', 'consent', and 'personal data breach'. The PDP Bill 2023 record's summary already uses 'data-subject rights' and 'cross-border transfer' without explaining them.",
+      "why_it_helps": "These terms appear in the PDP Bill and Data Governance Policy records but are not defined anywhere on the dashboard. A labelled 'how EU law defines this' note gives a reader a published reference point until the Pakistani definitions are added.",
+      "everyday_person_value": "medium",
+      "confidence": "low",
+      "effort": "M",
+      "risks": "The PDP Bill 2023's own section 2 definitions were not read in this pass because PDF extraction failed. The bill may define these terms differently. Presenting the GDPR definition as if it were Pakistan's would break the editorial contract. The Pakistani definition must be read and shown first, with the GDPR entry labelled 'For comparison: EU law', or not shown at all. The PDP Bill record is itself Unverified, so any explainer attached to it inherits that caveat.",
+      "implementation_sketch": "Blocked until a later pass reads the PDP Bill 2023 PDF definitions. Then add a glossary data file (for example data/glossary.json with term, pakistani_definition + source + section, comparative_definition + source) as owner-approved work. The detail view links terms in summaries to it. A release check confirms every glossary source is HTTPS and every term appears in at least one summary.",
+      "evidence": [
+        {
+          "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+          "title": "Regulation - 2016/679 - EN - gdpr - EUR-Lex",
+          "publisher": "Publications Office of the European Union",
+          "accessed": "2026-10-09",
+          "official": true
+        },
+        {
+          "url": "https://gdpr-info.eu/art-4-gdpr/",
+          "title": "Art. 4 GDPR – Definitions",
+          "publisher": "intersoft consulting (unofficial consolidated reading copy)",
+          "accessed": "2026-10-09",
+          "official": false
+        }
+      ]
+    }
+  ]
+}

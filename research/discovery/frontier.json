@@ -24,6 +24,7 @@
         { "id": "kp-assembly", "label": "Provincial Assembly of Khyber Pakhtunkhwa — acts", "url": "https://www.pakp.gov.pk/acts/" },
         { "id": "balochistan-assembly", "label": "Provincial Assembly of Balochistan — acts", "url": "https://pabalochistan.gov.pk/acts" },
         { "id": "unverified-remediation", "label": "Hunt working official URLs for the nine Unverified records", "url": null },
+        { "id": "molaw-drs-gazette", "label": "Ministry of Law Document Retrieval System — gazette notifications of federal laws, linked from the Pakistan Code home page", "url": "https://drs.molaw.gov.pk/Home" },
         { "id": "court-judgments", "label": "Supreme Court and Islamabad High Court judgments altering the effect of listed instruments", "url": "https://www.supremecourt.gov.pk/judgement-search/" }
       ]
     },
@@ -55,15 +56,18 @@
       "makes_dashboard": "Easier to understand — this is the lane that decides whether an ordinary person can use the site at all.",
       "recheck_after_days": 60,
       "targets": [
-        { "id": "plain-language-standards", "label": "Plain-language writing standards and readability targets for public-interest legal content", "url": "https://www.plainlanguage.gov/guidelines/" },
-        { "id": "govuk-style", "label": "GOV.UK content design patterns for explaining rules to citizens", "url": "https://www.gov.uk/guidance/content-design/writing-for-gov-uk" },
+        { "id": "plain-language-standards", "label": "Plain-language writing standards and readability targets for public-interest legal content", "url": "https://digital.gov/guides/plain-language" },
+        { "id": "govuk-style", "label": "GOV.UK content design patterns for explaining rules to citizens", "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/" },
         { "id": "consumer-faqs-pta", "label": "PTA consumer-facing complaint and rights pages — citizen-level framing", "url": "https://www.pta.gov.pk/en/complaint-management" },
         { "id": "sbp-consumer", "label": "SBP consumer protection and digital-payments guidance for the public", "url": "https://www.sbp.org.pk/BPRD/CPD/index.htm" },
         { "id": "comparative-gdpr", "label": "EU GDPR as a reference point for Pakistan's data-protection bill", "url": "https://gdpr-info.eu" },
         { "id": "comparative-dpdp", "label": "India DPDP Act 2023 — closest regional analogue", "url": "https://www.meity.gov.in/data-protection-framework" },
         { "id": "explainer-exemplars", "label": "Exemplar policy explainers that everyday readers actually use, for structure and tone", "url": null },
         { "id": "glossary-terms", "label": "Definitions for the legal/technical jargon appearing in the 51 summaries", "url": null },
-        { "id": "urdu-terminology", "label": "Established Urdu terminology for core digital-rights and telecom concepts", "url": null }
+        { "id": "urdu-terminology", "label": "Established Urdu terminology for core digital-rights and telecom concepts", "url": null },
+        { "id": "govuk-help-users-prepare-change", "label": "GOV.UK guidance on explaining new, changed, and withdrawn policies to the people affected", "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/" },
+        { "id": "digital-gov-plain-language-testing", "label": "Digital.gov (successor to plainlanguage.gov) methods for testing whether readers understand content", "url": "https://digital.gov/guides/plain-language/test" },
+        { "id": "govuk-a-to-z-words-to-avoid", "label": "GOV.UK A to Z style guide — words to avoid", "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/" }
       ]
     },
     "context": {
