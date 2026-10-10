@@ -1,68 +1,25 @@
-import { spawn } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { probePublicUrl } from "./public-url-probe.mjs";
+import { inspectProjectPath, readProjectFile, writeProjectFile } from "./project-files.mjs";
 import { resolve } from "node:path";
 import { assertOfficialSources } from "./official-source-contract.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const inputName = "data/official-sources.json";
 const outputName = "research/official-sources-link-audit.json";
-const dataset = JSON.parse(await readFile(resolve(root, inputName), "utf8"));
+const outputPath = await inspectProjectPath(root, outputName, { allowMissing: true });
+const dataset = JSON.parse(await readProjectFile(root, inputName));
 assertOfficialSources(dataset);
 
-const check = (source) =>
-  new Promise((complete) => {
-    const started = Date.now();
-    const child = spawn("curl", [
-      "-L",
-      "-sS",
-      "-o",
-      "/dev/null",
-      "--max-time",
-      "25",
-      "--user-agent",
-      "PakTechPolicySourceAudit/1.0",
-      "-w",
-      "%{http_code}\t%{content_type}\t%{url_effective}\t%{size_download}",
-      source.url,
-    ]);
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk;
-    });
-    child.stderr.on("data", (chunk) => {
-      stderr += chunk;
-    });
-    child.on("close", (exitCode) => {
-      const [statusValue, contentType = "", finalUrl = "", sizeValue = "0"] = stdout
-        .trim()
-        .split("\t");
-      const httpCode = Number.parseInt(statusValue, 10) || 0;
-      const sizeBytes = Number.parseInt(sizeValue, 10) || 0;
-      const authenticationRedirect = /(?:\/|[?&])(login|sign-?in|auth)(?:\/|[?&#=]|$)/i.test(
-        finalUrl,
-      );
-      complete({
-        id: source.id,
-        publisher: source.publisher,
-        declared_status: source.access_status,
-        url: source.url,
-        final_url: finalUrl || null,
-        http_code: httpCode,
-        content_type: contentType || null,
-        size_bytes: sizeBytes,
-        reachable:
-          httpCode >= 200 &&
-          httpCode < 400 &&
-          !authenticationRedirect &&
-          sizeBytes >= 256,
-        elapsed_ms: Date.now() - started,
-        exit_code: exitCode,
-        error: stderr.trim() || null,
-      });
-    });
-  });
-
+const check = async (source) => {
+  const { httpCode, contentType, finalUrl, sizeBytes, elapsedMs, exitCode, error } = await probePublicUrl(source.url);
+  const authenticationRedirect = /(?:\/|[?&])(login|sign-?in|auth)(?:\/|[?&#=]|$)/i.test(finalUrl ?? "");
+  return {
+    id: source.id, publisher: source.publisher, declared_status: source.access_status, url: source.url,
+    final_url: finalUrl, http_code: httpCode, content_type: contentType || null, size_bytes: sizeBytes,
+    reachable: !error && httpCode >= 200 && httpCode < 400 && !authenticationRedirect && sizeBytes >= 256,
+    elapsed_ms: elapsedMs, exit_code: exitCode, error,
+  };
+};
 const results = [];
 const concurrency = 6;
 for (let index = 0; index < dataset.sources.length; index += concurrency) {
@@ -78,7 +35,7 @@ const audit = {
   reachable_count: results.filter(({ reachable }) => reachable).length,
   results,
 };
-await writeFile(resolve(root, outputName), `${JSON.stringify(audit, null, 2)}\n`, "utf8");
+await writeProjectFile(root, outputPath, `${JSON.stringify(audit, null, 2)}\n`);
 
 const failures = results.filter(
   ({ reachable, declared_status }) => !reachable && declared_status === "Reachable",
