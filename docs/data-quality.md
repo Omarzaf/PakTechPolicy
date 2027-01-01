@@ -113,6 +113,33 @@ its Pakistan relevance, stated cadence, latest period, access mode, and a
 limitation. Links do not become dashboard metrics until their measures,
 reference periods, units, revisions, and methodology are separately reviewed.
 
+## Network audit boundary
+
+The three source/discovery crawlers use the shared `tools/public-url-probe.mjs`
+client. It accepts credential-free HTTPS on port 443, rejects special-use IPv4
+and IPv6 addresses, checks every DNS answer, and pins the approved address for
+TLS connections. Each redirect repeats the URL and DNS checks. The default
+limits are five redirects, a 32 MiB response, and a 25-second total deadline
+(20 seconds for `check:sources`). TLS certificate validation remains enabled.
+Requests connect directly rather than using curl configuration or proxy
+settings. The client makes one bounded attempt; transient errors remain audit
+failures and can be retried by an operator. The localhost `verify:site` client
+is deliberately separate.
+
+All three crawlers also guard project input and output paths. Existing path
+components must resolve within the real project root and must not be symlinks,
+including internal or dangling links. New output parents are checked back to
+the nearest existing ancestor before creation. Regular repository-relative and
+absolute in-repository paths remain supported. File descriptors reject leaf
+symlinks and non-regular files. Run these local tools in a workspace you control;
+these checks are not an OS sandbox against concurrent privileged filesystem changes.
+
+A rejected destination or network error never upgrades an evidence record's
+verification status. These checks establish only the safety of the attempted
+network request; they do not authenticate research claims or current legal
+status. The address policy is conservative and rejects transition/special-use
+ranges even where individual exceptions may be globally reachable.
+
 ## Intended use
 
 The dataset is suitable for source discovery, policy-landscape exploration, and

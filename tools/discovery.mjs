@@ -1,6 +1,6 @@
-import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { resolve, sep } from "node:path";
+import { probePublicUrl } from "./public-url-probe.mjs";
+import { inspectProjectPath, mkdirProjectDirectory, readProjectDirectory, readProjectFile, writeProjectFile } from "./project-files.mjs";
+import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const discoveryDir = resolve(root, "research/discovery");
@@ -26,17 +26,16 @@ const CONFIDENCE = { high: 3, medium: 2, low: 1 };
 const EFFORT = { S: 1, M: 2, L: 3 };
 const DECISIONS = ["proposed", "accepted", "rejected", "done"];
 
-const insideRoot = (path) => path === root || path.startsWith(`${root}${sep}`);
 const readJson = async (path, fallback) => {
   try {
-    return JSON.parse(await readFile(path, "utf8"));
+    return JSON.parse(await readProjectFile(root, path));
   } catch (error) {
     if (error.code === "ENOENT" && fallback !== undefined) return fallback;
     throw error;
   }
 };
 const writeJson = (path, value) =>
-  writeFile(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  writeProjectFile(root, path, `${JSON.stringify(value, null, 2)}\n`);
 const isIsoDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ""));
 const isSlug = (value) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(value ?? ""));
 const today = () => new Date().toISOString().slice(0, 10);
@@ -58,7 +57,7 @@ const score = (proposal) => {
 const loadProposalFiles = async () => {
   let names = [];
   try {
-    names = (await readdir(proposalsDir)).filter((name) => name.endsWith(".json")).sort();
+    names = (await readProjectDirectory(root, proposalsDir)).filter((name) => name.endsWith(".json")).sort();
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
@@ -200,68 +199,22 @@ const known = async () => {
 
 /* --------------------------------------------------------------- check --- */
 
-const checkUrl = (url) =>
-  new Promise((complete) => {
-    const started = Date.now();
-    const child = spawn("curl", [
-      "-L",
-      "-sS",
-      "-o",
-      "/dev/null",
-      "--max-time",
-      "25",
-      "-A",
-      "Mozilla/5.0 (compatible; PakTechPolicy-discovery/1.0)",
-      "-w",
-      "%{http_code}\t%{content_type}\t%{url_effective}\t%{size_download}",
-      url,
-    ]);
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => {
-      stdout += chunk;
-    });
-    child.stderr.on("data", (chunk) => {
-      stderr += chunk;
-    });
-    child.on("close", (exitCode) => {
-      const [statusValue, contentType = "", finalUrl = "", sizeValue = "0"] = stdout
-        .trim()
-        .split("\t");
-      const httpCode = Number.parseInt(statusValue, 10) || 0;
-      const sizeBytes = Number.parseInt(sizeValue, 10) || 0;
-      const supportedContent =
-        /^(application\/pdf|text\/html|application\/json|text\/csv|application\/octet-stream|binary\/octet-stream|application\/msword|application\/vnd\.(openxmlformats|ms-excel))/i.test(
-          contentType,
-        );
-      const authenticationRedirect =
-        /(?:\/|[?&])(login|sign-?in|auth)(?:\/|[?&#=]|$)/i.test(finalUrl);
-      complete({
-        url,
-        final_url: finalUrl || null,
-        http_code: httpCode,
-        content_type: contentType || null,
-        size_bytes: sizeBytes,
-        reachable:
-          httpCode >= 200 &&
-          httpCode < 300 &&
-          supportedContent &&
-          !authenticationRedirect &&
-          sizeBytes >= 512,
-        elapsed_ms: Date.now() - started,
-        exit_code: exitCode,
-        error: stderr.trim() || null,
-      });
-    });
-  });
-
+const checkUrl = async (url) => {
+  const { httpCode, contentType, finalUrl, sizeBytes, elapsedMs, exitCode, error } = await probePublicUrl(url);
+  const supportedContent = /^(application\/pdf|text\/html|application\/json|text\/csv|application\/octet-stream|binary\/octet-stream|application\/msword|application\/vnd\.(openxmlformats|ms-excel))/i.test(contentType);
+  const authenticationRedirect = /(?:\/|[?&])(login|sign-?in|auth)(?:\/|[?&#=]|$)/i.test(finalUrl ?? "");
+  return {
+    url, final_url: finalUrl, http_code: httpCode, content_type: contentType || null, size_bytes: sizeBytes,
+    reachable: !error && httpCode >= 200 && httpCode < 300 && supportedContent && !authenticationRedirect && sizeBytes >= 512,
+    elapsed_ms: elapsedMs, exit_code: exitCode, error,
+  };
+};
 const check = async () => {
   const filePath = flag("--file");
   let urls = process.argv.slice(3).filter((argument) => /^https?:\/\//i.test(argument));
   let label = "adhoc";
   if (filePath) {
-    const path = resolve(root, filePath);
-    if (!insideRoot(path)) throw new Error("--file must stay inside the project");
+    const path = await inspectProjectPath(root, filePath);
     const packet = await readJson(path);
     label = filePath.split("/").pop().replace(/\.json$/, "");
     urls = [
@@ -281,7 +234,7 @@ const check = async () => {
   }
   const reachable = results.filter((result) => result.reachable).length;
 
-  await mkdir(auditsDir, { recursive: true });
+  await mkdirProjectDirectory(root, auditsDir);
   await writeJson(resolve(auditsDir, `${label}-link-audit.json`), {
     checked_at: new Date().toISOString(),
     url_count: results.length,
@@ -370,8 +323,7 @@ const validate = (packet, { policyIds, knownProposalIds }) => {
 const ingest = async () => {
   const filePath = process.argv[3];
   if (!filePath) throw new Error("ingest requires a packet path");
-  const path = resolve(root, filePath);
-  if (!insideRoot(path)) throw new Error("packet path must stay inside the project");
+  const path = await inspectProjectPath(root, filePath);
 
   const [packet, state, policies, existing] = await Promise.all([
     readJson(path),
@@ -540,7 +492,7 @@ const renderBacklog = async () => {
     }
   }
 
-  await writeFile(backlogPath, `${lines.join("\n")}\n`, "utf8");
+  await writeProjectFile(root, backlogPath, `${lines.join("\n")}\n`);
   return enriched;
 };
 
@@ -596,6 +548,6 @@ if (!command || !(command in commands)) {
   console.error(`Usage: node tools/discovery.mjs <${Object.keys(commands).join("|")}>`);
   process.exitCode = 1;
 } else {
-  await mkdir(proposalsDir, { recursive: true });
+  await mkdirProjectDirectory(root, proposalsDir);
   await commands[command]();
 }
