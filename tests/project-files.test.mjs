@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, readFile, symlink, rm, cp, access } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, readFile, symlink, rm, cp, access, realpath } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -8,7 +9,7 @@ import { inspectProjectPath, readProjectFile, writeProjectFile, mkdirProjectDire
 
 const exec = promisify(execFile);
 async function fixture(t, cli = false) {
-  const temp = await mkdtemp("/private/tmp/paktech-path-");
+  const temp = await mkdtemp(join(await realpath(tmpdir()), "paktech-path-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const root = join(temp, "project"), outside = join(temp, "outside");
   await mkdir(root); await mkdir(outside);
