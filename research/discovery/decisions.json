@@ -1,0 +1,32 @@
+{
+  "pta-broadband-subscribers-penetration-series": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  },
+  "pta-mobile-broadband-data-usage-series": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  },
+  "pta-unlawful-url-processing-blocking-snapshots": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  },
+  "sbp-retail-payments-by-channel-series": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  },
+  "sbp-raast-volume-value-series": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  },
+  "wdi-ict-service-exports-pakistan": {
+    "status": "done",
+    "at": "2026-07-25",
+    "note": null
+  }
+}

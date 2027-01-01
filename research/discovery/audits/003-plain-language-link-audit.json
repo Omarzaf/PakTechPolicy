@@ -1,0 +1,84 @@
+{
+  "checked_at": "2026-10-09T19:37:41.907Z",
+  "url_count": 7,
+  "reachable_count": 7,
+  "results": [
+    {
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/",
+      "final_url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/summaries/",
+      "http_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 26028,
+      "reachable": true,
+      "elapsed_ms": 202,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/",
+      "final_url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/",
+      "http_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 32321,
+      "reachable": true,
+      "elapsed_ms": 204,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/",
+      "final_url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/help-users-prepare-change/",
+      "http_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 31351,
+      "reachable": true,
+      "elapsed_ms": 197,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://digital.gov/guides/plain-language/test/paraphrase-testing",
+      "final_url": "https://digital.gov/guides/plain-language/test/paraphrase-testing",
+      "http_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 31069,
+      "reachable": true,
+      "elapsed_ms": 385,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://digital.gov/guides/plain-language/test",
+      "final_url": "https://digital.gov/guides/plain-language/test",
+      "http_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "size_bytes": 27458,
+      "reachable": true,
+      "elapsed_ms": 290,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+      "final_url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+      "http_code": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "size_bytes": 1071098,
+      "reachable": true,
+      "elapsed_ms": 1058,
+      "exit_code": 0,
+      "error": null
+    },
+    {
+      "url": "https://gdpr-info.eu/art-4-gdpr/",
+      "final_url": "https://gdpr-info.eu/art-4-gdpr/",
+      "http_code": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "size_bytes": 96811,
+      "reachable": true,
+      "elapsed_ms": 895,
+      "exit_code": 0,
+      "error": null
+    }
+  ]
+}
